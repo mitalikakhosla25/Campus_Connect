@@ -9,6 +9,7 @@ import {
   Trash2,
   Share2,
   Ticket,
+  ArrowUpRight,
 } from 'lucide-react';
 import {
   getEvent,
@@ -23,6 +24,7 @@ import { useToast } from '../ToastContext';
 import {
   getCategoryMeta,
   getDateParts,
+  getEventImage,
   getSeatMetrics,
 } from '../utils/eventHelpers';
 
@@ -56,7 +58,9 @@ export default function EventDetails() {
           try {
             const mine = await getMyRsvps();
             if (!cancelled) {
-              setIsRegistered(mine.some((item) => String(item.id) === String(id)));
+              setIsRegistered(
+                mine.some((item) => String(item.id) === String(id))
+              );
             }
           } catch {
             // Keep default false if RSVP list cannot be loaded
@@ -104,7 +108,9 @@ export default function EventDetails() {
       setEvent(updated);
       setIsRegistered(!isRegistered);
       showToast(
-        isRegistered ? 'RSVP cancelled' : `You're registered for ${updated.title}!`,
+        isRegistered
+          ? 'RSVP cancelled'
+          : `You're registered for ${updated.title}!`,
         isRegistered ? 'info' : 'success'
       );
     } catch (err) {
@@ -138,20 +144,21 @@ export default function EventDetails() {
 
   if (loading) {
     return (
-      <main className="container page-shell">
-        <div className="skeleton-card" />
+      <main className="frame-container page-pad">
+        <div className="editorial-skeleton" />
       </main>
     );
   }
 
   if (error || !event) {
     return (
-      <main className="container page-shell">
-        <section className="empty-state">
-          <h2>Event unavailable</h2>
-          <p className="error">{error || 'Event not found'}</p>
-          <Link to="/" className="btn-primary">
-            Back to Events Hub
+      <main className="frame-container page-pad">
+        <section className="editorial-empty">
+          <span className="mono-label">UNAVAILABLE</span>
+          <h2>EVENT NOT FOUND</h2>
+          <p className="muted">{error || 'Event could not be loaded.'}</p>
+          <Link to="/" className="btn-crimson">
+            BACK TO EVENTS <ArrowUpRight size={15} />
           </Link>
         </section>
       </main>
@@ -160,126 +167,145 @@ export default function EventDetails() {
 
   const meta = getCategoryMeta(event.category);
   const dateParts = getDateParts(event.date);
+  const imageSrc = getEventImage(event);
   const { totalSeats, taken, seatsLeft, fillPercent, status } =
     getSeatMetrics(event);
 
   return (
-    <main className="container page-shell">
-      <Link to="/" className="back-link">
-        <ArrowLeft size={16} />
-        <span>Back to Events Hub</span>
-      </Link>
+    <main className="frame-container">
+      <div
+        style={{
+          padding: '16px 26px',
+          borderBottom: '1px solid var(--border)',
+        }}
+      >
+        <Link to="/" className="header-link">
+          <ArrowLeft size={15} />
+          <span>BACK TO EVENTS HUB</span>
+        </Link>
+      </div>
 
-      <article className="details-card">
-        <div className={`event-accent ${meta.accentClass}`} />
+      <article className="details-editorial" style={{ border: 'none' }}>
+        <div className="details-banner-img">
+          <img src={imageSrc} alt={event.title} />
+          <span className="photo-tag">
+            {event.category.toUpperCase()} // {meta.kicker}
+          </span>
+        </div>
 
-        <header className="details-hero">
+        <header className="details-header-grid">
           <div>
-            <span className={`category-badge ${meta.badgeClass}`}>
-              {event.category}
+            <span className="mono-label">
+              {dateParts.full} · ORGANIZED BY {event.club.toUpperCase()}
             </span>
             <h1>{event.title}</h1>
-            <p className="muted" style={{ margin: 0 }}>
-              Organized by <strong>{event.club}</strong> · {dateParts.full}
-            </p>
           </div>
 
-          <div className="hero-actions">
+          <div className="mag-actions">
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-outline-sharp"
               onClick={handleShare}
             >
-              <Share2 size={15} />
-              <span>Share</span>
+              <Share2 size={14} />
+              <span>SHARE</span>
             </button>
             {user?.role === 'admin' && !demoMode && (
               <button
                 type="button"
-                className="btn-danger"
+                className="btn-danger-sharp"
                 onClick={() => setConfirmOpen(true)}
               >
-                <Trash2 size={15} />
-                <span>Delete Event</span>
+                <Trash2 size={14} />
+                <span>DELETE</span>
               </button>
             )}
           </div>
         </header>
 
-        <div className="details-body">
-          <div className="detail-info-grid">
-            <div className="detail-tile">
-              <small>Hosting Club</small>
+        <div className="details-split">
+          <div className="details-cells">
+            <div className="detail-box">
+              <span className="mono-label">HOSTING CLUB</span>
               <strong>
                 <Building2 size={16} />
                 <span>{event.club}</span>
               </strong>
             </div>
 
-            <div className="detail-tile">
-              <small>Event Date</small>
+            <div className="detail-box">
+              <span className="mono-label">EVENT DATE</span>
               <strong>
                 <Calendar size={16} />
                 <span>{dateParts.full}</span>
               </strong>
             </div>
 
-            <div className="detail-tile">
-              <small>Registered Attendees</small>
+            <div className="detail-box">
+              <span className="mono-label">ATTENDANCE</span>
               <strong>
                 <Users size={16} />
                 <span>
-                  {taken} of {totalSeats} seats filled
+                  {taken} / {totalSeats} SEATS FILLED
                 </span>
               </strong>
             </div>
 
-            <div className="detail-tile">
-              <small>Availability Status</small>
-              <strong>
+            <div className="detail-box">
+              <span className="mono-label">STATUS</span>
+              <strong className={status.className}>
                 <Ticket size={16} />
-                <span className={`status-pill ${status.className}`}>
-                  {seatsLeft > 0 ? `${seatsLeft} seats left` : 'Sold Out'}
+                <span>
+                  {seatsLeft > 0 ? `${seatsLeft} SEATS LEFT` : 'SOLD OUT'}
                 </span>
               </strong>
             </div>
           </div>
 
-          <aside className="details-sidebar">
-            <div className="capacity-row">
-              <span>Live Seat Capacity</span>
-              <span>{fillPercent}% full</span>
+          <aside className="details-rsvp-pane">
+            <div className="capacity-meter">
+              <div className="capacity-line">
+                <span>LIVE CAPACITY METER</span>
+                <span>{fillPercent}%</span>
+              </div>
+              <div className="meter-track">
+                <div
+                  className="meter-fill"
+                  style={{ width: `${fillPercent}%`, background: meta.barColor }}
+                />
+              </div>
             </div>
-            <div className="progress-track">
-              <div
-                className="progress-fill"
-                style={{ width: `${fillPercent}%`, background: meta.barColor }}
-              />
-            </div>
-            <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+
+            <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
               {isRegistered
-                ? 'Your seat is confirmed! You can cancel anytime if plans change.'
+                ? 'Your seat is locked in. You can release it anytime if your schedule changes.'
                 : seatsLeft > 0
-                  ? 'Reserve your spot now before capacity fills up.'
-                  : 'All seats for this session are currently claimed.'}
+                  ? 'Confirm your seat now before capacity fills up.'
+                  : 'All seats for this session are currently filled.'}
             </p>
+
             <button
               type="button"
-              className={`btn-rsvp ${isRegistered ? 'is-registered' : ''}`}
+              className={
+                isRegistered ? 'btn-outline-sharp is-active' : 'btn-crimson'
+              }
               onClick={handleRsvpToggle}
               disabled={rsvpBusy || (seatsLeft === 0 && !isRegistered)}
             >
               {rsvpBusy ? (
-                <span>Updating RSVP...</span>
+                <span>UPDATING RSVP...</span>
               ) : isRegistered ? (
                 <>
-                  <Check size={16} />
-                  <span>Registered · Cancel RSVP</span>
+                  <Check size={15} />
+                  <span>REGISTERED · CANCEL RSVP</span>
                 </>
               ) : seatsLeft === 0 ? (
-                <span>Sold Out</span>
+                <span>SOLD OUT</span>
               ) : (
-                <span>Confirm My RSVP</span>
+                <>
+                  <span>CONFIRM MY RSVP</span>
+                  <ArrowUpRight size={15} />
+                </>
               )}
             </button>
           </aside>
@@ -288,28 +314,37 @@ export default function EventDetails() {
 
       {confirmOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal-card">
-            <h3 style={{ marginTop: 0 }}>Delete &ldquo;{event.title}&rdquo;?</h3>
-            <p className="muted">
-              This permanently removes the event and all student RSVPs associated
-              with it.
+          <div className="modal-box" style={{ maxWidth: 440 }}>
+            <span className="mono-label">CONFIRM DELETION</span>
+            <h3
+              style={{
+                fontFamily: 'var(--font-display)',
+                textTransform: 'uppercase',
+                margin: '8px 0',
+              }}
+            >
+              DELETE &ldquo;{event.title}&rdquo;?
+            </h3>
+            <p className="muted" style={{ fontSize: 14 }}>
+              This permanently removes the event and all student RSVPs
+              associated with it.
             </p>
             <div className="modal-actions">
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-outline-sharp"
                 onClick={() => setConfirmOpen(false)}
                 disabled={deleting}
               >
-                Cancel
+                CANCEL
               </button>
               <button
                 type="button"
-                className="btn-danger"
+                className="btn-crimson"
                 onClick={handleDelete}
                 disabled={deleting}
               >
-                {deleting ? 'Deleting...' : 'Delete Permanently'}
+                {deleting ? 'DELETING...' : 'DELETE PERMANENTLY'}
               </button>
             </div>
           </div>

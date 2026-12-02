@@ -3,7 +3,6 @@ import {
   Sparkles,
   Gauge,
   RotateCcw,
-  Cpu,
   AlertCircle,
   TrendingUp,
 } from 'lucide-react';
@@ -11,48 +10,34 @@ import { ML_URL } from '../api';
 
 const PRESETS = [
   {
-    label: 'Freshman Explorer',
+    label: 'FRESHMAN EXPLORER',
     values: { cgpa: '6.8', internships: '0', projects: '2', coding_score: '48' },
   },
   {
-    label: 'Balanced Builder',
+    label: 'BALANCED BUILDER',
     values: { cgpa: '8.2', internships: '2', projects: '4', coding_score: '75' },
   },
   {
-    label: 'Placement Ready',
+    label: 'PLACEMENT READY',
     values: { cgpa: '9.1', internships: '3', projects: '7', coding_score: '92' },
   },
 ];
 
 const FIELDS = [
-  {
-    name: 'cgpa',
-    label: 'CGPA',
-    hint: '0.0 to 10.0',
-    min: 0,
-    max: 10,
-    step: 0.1,
-  },
+  { name: 'cgpa', label: 'CGPA', hint: '0.0 – 10.0', min: 0, max: 10, step: 0.1 },
   {
     name: 'internships',
-    label: 'Internships Completed',
-    hint: '0 to 10',
+    label: 'INTERNSHIPS',
+    hint: '0 – 10',
     min: 0,
     max: 10,
     step: 1,
   },
-  {
-    name: 'projects',
-    label: 'Verified Projects',
-    hint: '0 to 20',
-    min: 0,
-    max: 20,
-    step: 1,
-  },
+  { name: 'projects', label: 'PROJECTS', hint: '0 – 20', min: 0, max: 20, step: 1 },
   {
     name: 'coding_score',
-    label: 'Coding Assessment Score',
-    hint: '0 to 100',
+    label: 'CODING SCORE',
+    hint: '0 – 100',
     min: 0,
     max: 100,
     step: 1,
@@ -127,7 +112,7 @@ export default function Predict() {
       setResult(null);
       setError(
         err.message === 'Failed to fetch'
-          ? `Could not reach the ML service on ${ML_URL}. Start the ML container or server to run live predictions.`
+          ? `Could not reach ML service at ${ML_URL}. Verify CORS_ORIGINS or server status.`
           : err.message
       );
     } finally {
@@ -140,76 +125,67 @@ export default function Predict() {
   const circumference = 2 * Math.PI * radius;
   const strokeOffset = circumference - (percent / 100) * circumference;
   const gaugeColor =
-    result?.label === 'likely' ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+    result?.label === 'likely' ? 'var(--emerald)' : 'var(--amber)';
 
   const profileStrengths = [
     {
-      name: 'Academic (CGPA)',
+      name: 'ACADEMIC (CGPA)',
       pct: Math.min(100, Math.round((Number(form.cgpa || 0) / 10) * 100)),
-      color: '#4f46e5',
     },
     {
-      name: 'Internships',
+      name: 'INTERNSHIPS',
       pct: Math.min(100, Math.round((Number(form.internships || 0) / 4) * 100)),
-      color: '#0ea5e9',
     },
     {
-      name: 'Projects',
+      name: 'PROJECTS',
       pct: Math.min(100, Math.round((Number(form.projects || 0) / 8) * 100)),
-      color: '#10b981',
     },
     {
-      name: 'Coding Score',
+      name: 'CODING SCORE',
       pct: Math.min(100, Math.round(Number(form.coding_score || 0))),
-      color: '#f59e0b',
     },
   ];
 
   return (
-    <main className="container page-shell">
-      <header className="page-header">
+    <main className="frame-container">
+      <header className="section-banner">
         <div>
-          <span className="category-badge cat-tech" style={{ marginBottom: 8 }}>
-            <Cpu size={13} />
-            <span>ML Placement Readiness Lab</span>
-          </span>
-          <h1>Placement Predictor</h1>
-          <p className="muted">
-            Experiment with student readiness metrics and run live inference against
-            the FastAPI ML model. Demo dataset only — never use automated scores for
-            real hiring decisions.
+          <span className="mono-label">FASTAPI ML MICROSERVICE // READINESS LAB</span>
+          <h1>
+            PLACEMENT <span className="slash-highlight"><span>PREDICTOR</span></span>
+          </h1>
+          <p className="muted" style={{ margin: 0, maxWidth: 620 }}>
+            Simulate academic and project profiles against the live scikit-learn
+            inference service. Demo model trained on synthetic data.
           </p>
         </div>
+
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-outline-sharp"
           onClick={() => {
             setForm(emptyForm);
             setResult(null);
             setError('');
           }}
         >
-          <RotateCcw size={15} />
-          <span>Reset Inputs</span>
+          <RotateCcw size={14} />
+          <span>RESET</span>
         </button>
       </header>
 
-      <div className="lab-grid">
-        <section className="panel-card">
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>1. Student Profile Controls</h2>
-          <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
-            Pick a quick persona or drag the sliders to test what-if scenarios.
-          </p>
-
-          <div className="preset-row">
+      <div className="lab-split">
+        <section className="lab-pane">
+          <span className="mono-label">01 // STUDENT PROFILE CONTROLS</span>
+          <div className="preset-grid" style={{ marginTop: 14 }}>
             {PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 type="button"
-                className="preset-btn"
+                className="sharp-chip"
                 onClick={() => applyPreset(preset.values)}
               >
-                <Sparkles size={13} />
+                <Sparkles size={12} />
                 <span>{preset.label}</span>
               </button>
             ))}
@@ -217,13 +193,11 @@ export default function Predict() {
 
           <form onSubmit={handleSubmit}>
             {FIELDS.map((field) => (
-              <div key={field.name} className="slider-field">
-                <div className="slider-header">
+              <div key={field.name} className="slider-block">
+                <div className="slider-top">
                   <label htmlFor={`num-${field.name}`}>
                     {field.label}{' '}
-                    <span className="muted" style={{ fontWeight: 500 }}>
-                      ({field.hint})
-                    </span>
+                    <span className="mono-label">({field.hint})</span>
                   </label>
                   <input
                     id={`num-${field.name}`}
@@ -233,7 +207,7 @@ export default function Predict() {
                     step={field.step}
                     value={form[field.name]}
                     onChange={(e) => updateField(field.name, e.target.value)}
-                    className="slider-number-input"
+                    className="num-box"
                   />
                 </div>
                 <input
@@ -244,120 +218,107 @@ export default function Predict() {
                   step={field.step}
                   value={Number(form[field.name] || 0)}
                   onChange={(e) => updateField(field.name, e.target.value)}
-                  className="range-slider"
+                  className="range-input"
                 />
               </div>
             ))}
 
             {error && (
-              <div role="alert" className="alert-error" style={{ marginBottom: 14 }}>
-                <AlertCircle size={16} />
+              <div role="alert" className="alert-sharp" style={{ marginBottom: 14 }}>
+                <AlertCircle size={15} />
                 <span>{error}</span>
               </div>
             )}
 
             <button
               type="submit"
-              className="btn-primary"
+              className="btn-crimson"
               style={{ width: '100%' }}
               disabled={loading}
             >
-              <Gauge size={17} />
-              <span>{loading ? 'Scoring Profile...' : 'Run Placement Prediction'}</span>
+              <Gauge size={16} />
+              <span>{loading ? 'SCORING PROFILE...' : 'RUN PLACEMENT PREDICTION'}</span>
             </button>
           </form>
         </section>
 
-        <section className="panel-card">
-          <h2 style={{ marginTop: 0, fontSize: 18 }}>2. Prediction &amp; Readiness Gauge</h2>
+        <section className="lab-pane">
+          <span className="mono-label">02 // INFERENCE OUTPUT &amp; BREAKDOWN</span>
 
-          {result ? (
-            <div className="gauge-wrap">
-              <svg className="gauge-svg" viewBox="0 0 180 180">
-                <circle className="gauge-bg" cx="90" cy="90" r={radius} />
-                <circle
-                  className="gauge-arc"
-                  cx="90"
-                  cy="90"
-                  r={radius}
-                  stroke={gaugeColor}
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeOffset}
-                  transform="rotate(-90 90 90)"
-                />
-                <text
-                  x="90"
-                  y="88"
-                  textAnchor="middle"
-                  className="gauge-percent"
-                >
-                  {percent}%
-                </text>
-                <text
-                  x="90"
-                  y="112"
-                  textAnchor="middle"
-                  className="gauge-caption"
-                >
-                  {result.label.toUpperCase()}
-                </text>
-              </svg>
+          <div className="gauge-box">
+            {result ? (
+              <>
+                <svg className="gauge-svg" viewBox="0 0 180 180">
+                  <circle className="gauge-track" cx="90" cy="90" r={radius} />
+                  <circle
+                    className="gauge-progress"
+                    cx="90"
+                    cy="90"
+                    r={radius}
+                    stroke={gaugeColor}
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeOffset}
+                    transform="rotate(-90 90 90)"
+                  />
+                  <text x="90" y="88" textAnchor="middle" className="gauge-val">
+                    {percent}%
+                  </text>
+                  <text x="90" y="112" textAnchor="middle" className="gauge-sub">
+                    {result.label.toUpperCase()}
+                  </text>
+                </svg>
+                <span className="mono-label">
+                  MODEL {result.model_version.toUpperCase()} · VERDICT:{' '}
+                  <strong
+                    className={
+                      result.label === 'likely' ? 'status-open' : 'status-fast'
+                    }
+                  >
+                    {result.label.toUpperCase()}
+                  </strong>
+                </span>
+              </>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '24px 12px' }}>
+                <TrendingUp size={28} color="var(--accent)" />
+                <p className="mono-label" style={{ marginTop: 10 }}>
+                  ADJUST SLIDERS &amp; RUN INFERENCE TO VIEW SCORE
+                </p>
+              </div>
+            )}
+          </div>
 
-              <span
-                className={`status-pill ${
-                  result.label === 'likely' ? 'status-open' : 'status-fast'
-                }`}
-              >
-                Model {result.model_version} · Verdict: {result.label}
-              </span>
-            </div>
-          ) : (
-            <div className="empty-state" style={{ padding: '28px 18px', marginBottom: 18 }}>
-              <TrendingUp size={28} color="var(--primary)" />
-              <strong>Ready to score</strong>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                Adjust the sliders on the left and click &ldquo;Run Placement
-                Prediction&rdquo; to inspect the probability gauge.
-              </p>
-            </div>
-          )}
-
-          <div>
-            <strong style={{ fontSize: 13.5 }}>Current Input Breakdown</strong>
-            <div className="factor-list">
-              {profileStrengths.map((item) => (
-                <div key={item.name} className="factor-item">
-                  <div className="factor-row">
-                    <span>{item.name}</span>
-                    <span className="muted">{item.pct}%</span>
-                  </div>
-                  <div className="progress-track">
-                    <div
-                      className="progress-fill"
-                      style={{ width: `${item.pct}%`, background: item.color }}
-                    />
-                  </div>
+          <div className="factor-stack">
+            {profileStrengths.map((item) => (
+              <div key={item.name} className="capacity-meter">
+                <div className="capacity-line">
+                  <span>{item.name}</span>
+                  <span>{item.pct}%</span>
                 </div>
-              ))}
-            </div>
+                <div className="meter-track">
+                  <div
+                    className="meter-fill"
+                    style={{ width: `${item.pct}%`, background: 'var(--accent)' }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
 
           {history.length > 0 && (
-            <div style={{ marginTop: 22 }}>
-              <strong style={{ fontSize: 13.5 }}>Recent Runs</strong>
-              <div className="history-list">
-                {history.map((item) => (
-                  <div key={item.id} className="history-item">
-                    <span>
-                      CGPA {item.cgpa} · {item.internships} int · {item.projects} proj ·{' '}
-                      {item.coding_score} code
-                    </span>
-                    <strong>
-                      {item.percent}% ({item.label})
-                    </strong>
-                  </div>
-                ))}
-              </div>
+            <div className="history-stack">
+              <span className="mono-label">RECENT RUNS</span>
+              {history.map((item) => (
+                <div key={item.id} className="history-entry">
+                  <span>
+                    CGPA {item.cgpa} · {item.internships}I · {item.projects}P ·{' '}
+                    {item.coding_score}C
+                  </span>
+                  <strong>
+                    {item.percent}% ({item.label.toUpperCase()})
+                  </strong>
+                </div>
+              ))}
             </div>
           )}
         </section>

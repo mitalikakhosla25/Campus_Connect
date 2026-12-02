@@ -11,12 +11,16 @@ import {
 import {
   getCategoryMeta,
   getDateParts,
+  getEventImage,
   getSeatMetrics,
 } from '../utils/eventHelpers';
 import { useToast } from '../ToastContext';
 
 export default function EventCard({
   event,
+  index = 0,
+  isLead = false,
+  variant = 'magazine',
   isRegistered,
   onToggle,
   busy = false,
@@ -28,10 +32,13 @@ export default function EventCard({
 
   const meta = getCategoryMeta(event.category);
   const dateParts = getDateParts(event.date);
+  const imageSrc = getEventImage(event);
   const { seatsLeft, fillPercent, status, taken, totalSeats } = getSeatMetrics(
     event,
     localOffset
   );
+
+  const itemNum = String(index + 1).padStart(2, '0');
 
   async function handleShare() {
     const shareUrl = `${window.location.origin}/events/${event.id}`;
@@ -45,55 +52,134 @@ export default function EventCard({
     }
   }
 
-  return (
-    <article className="event-card">
-      <div className={`event-accent ${meta.accentClass}`} />
+  if (variant === 'index') {
+    return (
+      <article className="index-row">
+        <img
+          src={imageSrc}
+          alt={event.title}
+          className="index-thumb"
+          loading="lazy"
+        />
 
-      <div className="event-card-body">
-        <div className="event-card-top">
-          <span className={`category-badge ${meta.badgeClass}`}>
-            {event.category}
+        <div>
+          <span className="mono-label">
+            #{itemNum} · {event.category} · {dateParts.month} {dateParts.day}
           </span>
-          <div className="date-tile" aria-label={dateParts.full}>
-            <span>{dateParts.month}</span>
-            <strong>{dateParts.day}</strong>
+          <h3 className="mag-title" style={{ fontSize: 18, margin: '4px 0' }}>
+            <Link to={`/events/${event.id}`}>{event.title}</Link>
+          </h3>
+          <span className="muted" style={{ fontSize: 13 }}>
+            {event.club}
+          </span>
+        </div>
+
+        <div className="capacity-meter">
+          <div className="capacity-line">
+            <span>
+              {taken}/{totalSeats} JOINED ({seatsLeft} LEFT)
+            </span>
+            <span className={status.className}>
+              {isRegistered ? 'GOING' : status.label}
+            </span>
+          </div>
+          <div className="meter-track">
+            <div
+              className="meter-fill"
+              style={{ width: `${fillPercent}%`, background: meta.barColor }}
+            />
           </div>
         </div>
 
+        <div className="mag-actions">
+          <button
+            type="button"
+            className={
+              isRegistered ? 'btn-outline-sharp is-active' : 'btn-crimson'
+            }
+            onClick={() => onToggle?.(event.id)}
+            disabled={busy || (seatsLeft === 0 && !isRegistered)}
+          >
+            {busy ? (
+              <Loader2 size={14} className="spin" />
+            ) : isRegistered ? (
+              <>
+                <Check size={14} />
+                <span>GOING</span>
+              </>
+            ) : seatsLeft === 0 ? (
+              <span>FULL</span>
+            ) : (
+              <span>RSVP</span>
+            )}
+          </button>
+          <Link
+            to={`/events/${event.id}`}
+            className="icon-square-btn"
+            aria-label={`Open ${event.title}`}
+          >
+            <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className={`mag-item ${isLead ? 'is-lead' : ''}`}>
+      <div className="mag-media">
+        <img
+          src={imageSrc}
+          alt={`${event.title} — ${event.category} campus event`}
+          loading="lazy"
+        />
+        <span className="mag-index">
+          {itemNum} // {event.category.toUpperCase()}
+        </span>
+        <span className="mag-date-stamp">
+          {dateParts.month} {dateParts.day}
+        </span>
+      </div>
+
+      <div className="mag-body">
         <div>
-          <h3 className="event-title">
+          <div className="mag-head-row">
+            <span className="mono-label">{meta.kicker}</span>
+            <span className={`mono-label ${status.className}`}>
+              {isRegistered ? '● REGISTERED' : status.label}
+            </span>
+          </div>
+
+          <h3 className="mag-title">
             {previewOnly ? (
-              <span>{event.title || 'Untitled Campus Event'}</span>
+              <span>{event.title || 'UNTITLED CAMPUS EVENT'}</span>
             ) : (
               <Link to={`/events/${event.id}`}>{event.title}</Link>
             )}
           </h3>
-          <div className="event-meta-list" style={{ marginTop: 8 }}>
-            <span className="event-meta-item">
+
+          <div className="mag-meta">
+            <span>
               <Building2 size={14} />
-              <span>{event.club || 'Campus Club'}</span>
+              {event.club || 'Campus Club'}
             </span>
-            <span className="event-meta-item">
+            <span>
               <Users size={14} />
-              <span>
-                {taken}/{totalSeats} joined
-              </span>
+              {taken}/{totalSeats} seats
             </span>
           </div>
         </div>
 
-        <div className="capacity-box">
-          <div className="capacity-row">
+        <div className="capacity-meter">
+          <div className="capacity-line">
             <span>
-              {seatsLeft > 0 ? `${seatsLeft} seats left` : 'No seats remaining'}
+              {seatsLeft > 0 ? `${seatsLeft} SEATS REMAINING` : 'CAPACITY FULL'}
             </span>
-            <span className={`status-pill ${status.className}`}>
-              {isRegistered ? 'Registered' : status.label}
-            </span>
+            <span>{fillPercent}%</span>
           </div>
-          <div className="progress-track" aria-hidden="true">
+          <div className="meter-track" aria-hidden="true">
             <div
-              className="progress-fill"
+              className="meter-fill"
               style={{
                 width: `${fillPercent}%`,
                 background: meta.barColor,
@@ -102,27 +188,32 @@ export default function EventCard({
           </div>
         </div>
 
-        <div className="event-card-actions">
+        <div className="mag-actions">
           <button
             type="button"
-            className={`btn-rsvp ${isRegistered ? 'is-registered' : ''}`}
+            className={
+              isRegistered ? 'btn-outline-sharp is-active' : 'btn-crimson'
+            }
             onClick={() => onToggle?.(event.id)}
             disabled={previewOnly || busy || (seatsLeft === 0 && !isRegistered)}
           >
             {busy ? (
               <>
-                <Loader2 size={15} className="spin" />
-                <span>Updating...</span>
+                <Loader2 size={14} className="spin" />
+                <span>UPDATING...</span>
               </>
             ) : isRegistered ? (
               <>
-                <Check size={15} />
-                <span>Going · Cancel</span>
+                <Check size={14} />
+                <span>GOING · CANCEL</span>
               </>
             ) : seatsLeft === 0 ? (
-              <span>Event Full</span>
+              <span>SOLD OUT</span>
             ) : (
-              <span>Reserve Seat</span>
+              <>
+                <span>RESERVE SEAT</span>
+                <ArrowUpRight size={14} />
+              </>
             )}
           </button>
 
@@ -130,20 +221,20 @@ export default function EventCard({
             <>
               <button
                 type="button"
-                className="icon-btn"
+                className="icon-square-btn"
                 onClick={handleShare}
                 title="Copy event link"
                 aria-label="Copy event link"
               >
-                {copied ? <Check size={16} /> : <Share2 size={16} />}
+                {copied ? <Check size={15} /> : <Share2 size={15} />}
               </button>
               <Link
                 to={`/events/${event.id}`}
-                className="icon-btn"
-                title="Open event details"
+                className="icon-square-btn"
+                title="Open details"
                 aria-label={`Open ${event.title} details`}
               >
-                <ArrowUpRight size={17} />
+                <ArrowUpRight size={16} />
               </Link>
             </>
           )}

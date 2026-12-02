@@ -1,5 +1,5 @@
 import { Navigate, Link } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 
 export default function ProtectedRoute({ children, role }) {
@@ -7,8 +7,8 @@ export default function ProtectedRoute({ children, role }) {
 
   if (loading) {
     return (
-      <main className="container page-shell">
-        <div className="skeleton-card" />
+      <main className="frame-container page-pad">
+        <div className="editorial-skeleton" />
       </main>
     );
   }
@@ -19,16 +19,17 @@ export default function ProtectedRoute({ children, role }) {
 
   if (role && user.role !== role) {
     return (
-      <main className="container page-shell">
-        <section className="empty-state">
-          <ShieldAlert size={36} className="text-danger" />
-          <h2>Organizer access required</h2>
+      <main className="frame-container page-pad">
+        <section className="editorial-empty">
+          <ShieldAlert size={34} color="var(--accent)" />
+          <span className="mono-label">ACCESS RESTRICTED</span>
+          <h2>ORGANIZER PERMISSIONS REQUIRED</h2>
           <p className="muted">
-            Your account is signed in as <strong>{user.role}</strong>. Only campus
-            admins can host or manage events.
+            Signed in as <strong>{user.role}</strong>. Only campus admins can
+            create or manage events.
           </p>
-          <Link to="/" className="btn-primary">
-            Back to Events Hub
+          <Link to="/" className="btn-crimson">
+            RETURN TO EVENTS <ArrowUpRight size={15} />
           </Link>
         </section>
       </main>

@@ -1,12 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="cc-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5" />
-      <stop offset="55%" stop-color="#0EA5E9" />
-      <stop offset="100%" stop-color="#10B981" />
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#cc-grad)" />
-  <path d="M22 25.5C22 20.8056 25.8056 17 30.5 17H40.5C41.8807 17 43 18.1193 43 19.5C43 20.8807 41.8807 22 40.5 22H30.5C28.567 22 27 23.567 27 25.5V38.5C27 40.433 28.567 42 30.5 42H40.5C41.8807 42 43 43.1193 43 44.5C43 45.8807 41.8807 47 40.5 47H30.5C25.8056 47 22 43.1944 22 38.5V25.5Z" fill="#FFFFFF" />
-  <circle cx="41.5" cy="32" r="5" fill="#FDE047" />
+  <rect width="64" height="64" fill="#181818" />
+  <rect x="2" y="2" width="60" height="60" stroke="#333333" stroke-width="2" />
+  <path d="M16 20L32 12L48 20V44L32 52L16 44V20Z" stroke="#F3F2EE" stroke-width="3" />
+  <rect x="26" y="26" width="12" height="12" fill="#EF3E4A" transform="rotate(-12 32 32)" />
 </svg>

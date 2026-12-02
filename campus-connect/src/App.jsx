@@ -1,17 +1,13 @@
 import { lazy, Suspense, useState } from 'react';
-import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom';
+import { Routes, Route, NavLink, Link } from 'react-router-dom';
 import {
-  CalendarDays,
-  Sparkles,
-  PlusCircle,
+  ArrowUpRight,
   LogOut,
-  LogIn,
-  UserPlus,
   Sun,
   Moon,
   Menu,
   X,
-  GraduationCap,
+  Plus,
 } from 'lucide-react';
 import Home from './pages/Home';
 import Predict from './pages/Predict';
@@ -26,12 +22,14 @@ const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 
 function getInitials(name = '') {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('') || 'CC';
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('') || 'CC'
+  );
 }
 
 export default function App() {
@@ -39,107 +37,98 @@ export default function App() {
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
 
   const closeMenu = () => setMobileOpen(false);
 
   function handleLogout() {
     logout();
     closeMenu();
-    showToast('Signed out successfully', 'info');
+    showToast('Signed out of CampusConnect', 'info');
   }
 
   return (
     <div className="app-shell">
-      <div className="bg-aura" aria-hidden="true" />
+      <div className="grain-overlay" aria-hidden="true" />
 
-      <header className="navbar-wrap">
-        <nav className="navbar container" aria-label="Main navigation">
-          <Link to="/" className="brand" onClick={closeMenu}>
-            <span className="brand-mark" aria-hidden="true">
-              <GraduationCap size={20} strokeWidth={2.2} />
+      <header className="site-header">
+        <div className="frame-container header-bar">
+          <Link to="/" className="brand-mark-link" onClick={closeMenu}>
+            <span className="brand-square" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
             </span>
-            <span className="brand-text">
-              <strong>CampusConnect</strong>
-              <small>Events &amp; Career Hub</small>
-            </span>
+            <span className="brand-name">CampusConnect</span>
           </Link>
 
-          <div className="nav-links desktop-only">
+          <nav className="header-nav desktop-only" aria-label="Main navigation">
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
-                isActive ? 'nav-pill active' : 'nav-pill'
+                isActive ? 'header-link active' : 'header-link'
               }
             >
-              <CalendarDays size={16} />
-              <span>Events Hub</span>
+              EVENTS
             </NavLink>
-
             <NavLink
               to="/predict"
               className={({ isActive }) =>
-                isActive ? 'nav-pill active' : 'nav-pill'
+                isActive ? 'header-link active' : 'header-link'
               }
             >
-              <Sparkles size={16} />
-              <span>Placement Lab</span>
+              PLACEMENT LAB
             </NavLink>
-
             {user?.role === 'admin' && (
               <NavLink
                 to="/create"
                 className={({ isActive }) =>
-                  isActive ? 'nav-pill active' : 'nav-pill'
+                  isActive ? 'header-link active' : 'header-link'
                 }
               >
-                <PlusCircle size={16} />
-                <span>Host Event</span>
+                <Plus size={14} />
+                HOST EVENT
               </NavLink>
             )}
-          </div>
+          </nav>
 
-          <div className="nav-actions desktop-only">
+          <div className="header-actions desktop-only">
             <button
               type="button"
-              className="icon-btn"
+              className="theme-switch-btn"
               onClick={toggleTheme}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             >
-              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              <span>{theme === 'dark' ? 'LIGHT' : 'DARK'}</span>
             </button>
 
             {user ? (
-              <div className="user-pill">
-                <span className="avatar">{getInitials(user.name)}</span>
-                <div className="user-meta">
-                  <span className="user-name">{user.name}</span>
-                  <span className={`role-tag role-${user.role}`}>{user.role}</span>
-                </div>
+              <div className="header-user">
+                <span className="header-avatar">{getInitials(user.name)}</span>
+                <span className="header-user-label">
+                  {user.name} <em>[{user.role}]</em>
+                </span>
                 <button
                   type="button"
-                  className="btn-ghost-sm"
+                  className="btn-outline-sharp"
                   onClick={handleLogout}
                   title="Logout"
                 >
-                  <LogOut size={15} />
-                  <span>Logout</span>
+                  <LogOut size={14} />
+                  <span>LOGOUT</span>
                 </button>
               </div>
             ) : (
-              <div className="auth-buttons">
-                <Link
-                  to="/login"
-                  className={`btn-ghost ${location.pathname === '/login' ? 'is-current' : ''}`}
-                >
-                  <LogIn size={16} />
-                  <span>Login</span>
+              <div className="header-auth-pair">
+                <Link to="/register" className="header-link">
+                  REGISTER
                 </Link>
-                <Link to="/register" className="btn-primary">
-                  <UserPlus size={16} />
-                  <span>Join Campus</span>
+                <Link to="/login" className="btn-crimson">
+                  <span>LOG IN</span>
+                  <ArrowUpRight size={15} />
                 </Link>
               </div>
             )}
@@ -148,99 +137,75 @@ export default function App() {
           <div className="mobile-controls">
             <button
               type="button"
-              className="icon-btn"
+              className="theme-switch-btn"
               onClick={toggleTheme}
               aria-label="Toggle theme"
             >
-              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </button>
             <button
               type="button"
-              className="icon-btn"
+              className="theme-switch-btn"
               onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
+              aria-label="Toggle menu"
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
-        </nav>
+        </div>
 
         {mobileOpen && (
-          <div className="mobile-drawer container">
-            <NavLink
-              to="/"
-              end
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                isActive ? 'mobile-link active' : 'mobile-link'
-              }
-            >
-              <CalendarDays size={18} />
-              <span>Events Hub</span>
+          <div className="frame-container mobile-drawer">
+            <NavLink to="/" end onClick={closeMenu} className="mobile-nav-item">
+              EVENTS HUB
             </NavLink>
-            <NavLink
-              to="/predict"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                isActive ? 'mobile-link active' : 'mobile-link'
-              }
-            >
-              <Sparkles size={18} />
-              <span>Placement Lab</span>
+            <NavLink to="/predict" onClick={closeMenu} className="mobile-nav-item">
+              PLACEMENT LAB
             </NavLink>
             {user?.role === 'admin' && (
-              <NavLink
-                to="/create"
-                onClick={closeMenu}
-                className={({ isActive }) =>
-                  isActive ? 'mobile-link active' : 'mobile-link'
-                }
-              >
-                <PlusCircle size={18} />
-                <span>Host Event</span>
+              <NavLink to="/create" onClick={closeMenu} className="mobile-nav-item">
+                HOST EVENT
               </NavLink>
             )}
-            <div className="mobile-divider" />
-            {user ? (
-              <div className="mobile-user-row">
-                <div className="user-pill">
-                  <span className="avatar">{getInitials(user.name)}</span>
-                  <div className="user-meta">
-                    <span className="user-name">{user.name}</span>
-                    <span className={`role-tag role-${user.role}`}>{user.role}</span>
-                  </div>
-                </div>
-                <button type="button" className="btn-ghost" onClick={handleLogout}>
-                  <LogOut size={16} />
-                  <span>Logout</span>
-                </button>
-              </div>
-            ) : (
-              <div className="mobile-auth-row">
-                <Link to="/login" className="btn-ghost" onClick={closeMenu}>
-                  <LogIn size={16} />
-                  <span>Login</span>
-                </Link>
-                <Link to="/register" className="btn-primary" onClick={closeMenu}>
-                  <UserPlus size={16} />
-                  <span>Join Campus</span>
-                </Link>
-              </div>
-            )}
+            <div className="mobile-drawer-footer">
+              {user ? (
+                <>
+                  <span className="mono-label">
+                    {user.name} ({user.role})
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-outline-sharp"
+                    onClick={handleLogout}
+                  >
+                    LOGOUT
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/register"
+                    onClick={closeMenu}
+                    className="btn-outline-sharp"
+                  >
+                    REGISTER
+                  </Link>
+                  <Link to="/login" onClick={closeMenu} className="btn-crimson">
+                    LOG IN <ArrowUpRight size={14} />
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         )}
       </header>
 
-      <div className="app-content">
+      <div className="app-main">
         <Suspense
           fallback={
-            <main className="container page-shell">
-              <div className="skeleton-grid">
-                <div className="skeleton-card" />
-                <div className="skeleton-card" />
-                <div className="skeleton-card" />
-              </div>
+            <main className="frame-container page-pad">
+              <div className="editorial-skeleton" />
             </main>
           }
         >
@@ -261,14 +226,15 @@ export default function App() {
             <Route
               path="*"
               element={
-                <main className="container page-shell">
-                  <section className="empty-state">
-                    <h2>404 — Page not found</h2>
+                <main className="frame-container page-pad">
+                  <section className="editorial-empty">
+                    <span className="mono-label">ERROR // 404</span>
+                    <h2>ROUTE NOT FOUND</h2>
                     <p className="muted">
-                      The campus route you tried to open doesn&apos;t exist.
+                      The requested campus route does not exist.
                     </p>
-                    <Link to="/" className="btn-primary">
-                      Return to Events Hub
+                    <Link to="/" className="btn-crimson">
+                      BACK TO EVENTS <ArrowUpRight size={15} />
                     </Link>
                   </section>
                 </main>
@@ -279,16 +245,21 @@ export default function App() {
       </div>
 
       <footer className="site-footer">
-        <div className="container footer-inner">
-          <div className="footer-brand">
-            <span className="brand-dot" />
-            <span>CampusConnect</span>
-            <span className="muted">· Student Events &amp; Placement Intelligence</span>
+        <div className="frame-container footer-grid">
+          <div className="footer-cell">
+            <span className="brand-square" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </span>
+            <strong>CampusConnect</strong>
+            <span className="mono-label">CAMPUS EVENTS &amp; ML LAB</span>
           </div>
-          <div className="footer-links">
-            <Link to="/">Events</Link>
-            <Link to="/predict">Placement Lab</Link>
-            {!user && <Link to="/login">Sign in</Link>}
+          <div className="footer-cell footer-nav">
+            <Link to="/">EVENTS</Link>
+            <Link to="/predict">PLACEMENT LAB</Link>
+            <Link to="/login">PORTAL LOGIN</Link>
           </div>
         </div>
       </footer>

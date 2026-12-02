@@ -5,19 +5,43 @@ import {
   X,
   CalendarDays,
   Ticket,
-  Sparkles,
   Users,
-  ArrowRight,
+  ArrowUpRight,
   RefreshCw,
   Filter,
+  Play,
+  Award,
+  Code2,
+  Cpu,
+  Music,
+  LayoutGrid,
+  List,
 } from 'lucide-react';
 import { getEvents, getMyRsvps, rsvpEvent, cancelRsvp } from '../api';
 import { events as fallbackEvents } from '../data/events';
 import { useAuth } from '../AuthContext';
 import { useToast } from '../ToastContext';
+import InteractiveSphere from '../components/InteractiveSphere';
 import EventCard from '../components/EventCard';
 import StatCard from '../components/StatCard';
-import { CATEGORIES, getDateParts } from '../utils/eventHelpers';
+import {
+  CATEGORIES,
+  getDateParts,
+  getEventImage,
+  getSeatMetrics,
+} from '../utils/eventHelpers';
+
+const HERO_PILLS = [
+  { label: 'Hackathons', category: 'Tech' },
+  { label: 'AI Workshops', category: 'Tech' },
+  { label: 'Web Dev', category: 'Tech' },
+  { label: 'Cultural Fest', category: 'Cultural' },
+  { label: 'Dance Battles', category: 'Cultural' },
+  { label: 'Music Nights', category: 'Cultural' },
+  { label: 'Cricket Cup', category: 'Sports' },
+  { label: 'Athletics', category: 'Sports' },
+  { label: 'Placement ML', route: '/predict' },
+];
 
 export default function Home() {
   const { user } = useAuth();
@@ -29,10 +53,12 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [sortBy, setSortBy] = useState('date');
+  const [viewMode, setViewMode] = useState('magazine');
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [onlyMine, setOnlyMine] = useState(false);
   const [registeredIds, setRegisteredIds] = useState([]);
   const [busyId, setBusyId] = useState(null);
+  const [tourOpen, setTourOpen] = useState(false);
 
   const fetchCampusData = useCallback(async () => {
     try {
@@ -176,113 +202,274 @@ export default function Home() {
       isReg
         ? 'Removed from your preview schedule'
         : demoMode
-          ? 'Seat reserved in interactive preview mode'
-          : 'Preview RSVP toggled — sign in to save to your account',
+          ? 'Seat reserved in preview mode'
+          : 'Preview RSVP toggled — sign in to save permanently',
       isReg ? 'info' : 'success'
     );
   }
 
+  function handleTopicPill(pill) {
+    if (pill.category) {
+      setCategory(pill.category);
+      document
+        .getElementById('events-directory')
+        ?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  const spotlightMetrics = spotlightEvent
+    ? getSeatMetrics(
+        spotlightEvent,
+        (demoMode || !user) && registeredIds.includes(spotlightEvent.id) ? 1 : 0
+      )
+    : null;
+
   return (
-    <main className="container page-shell">
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="hero-kicker">
-            <Sparkles size={13} />
-            <span>Student Life &amp; Career Hub</span>
-          </span>
-          <h1>Discover what&apos;s happening across campus today.</h1>
-          <p>
-            Explore coding sprints, cultural fests, and sports tournaments — reserve
-            your seat in one click or benchmark your placement readiness with ML.
-          </p>
-          <div className="hero-actions">
-            <a href="#events-directory" className="hero-btn-light">
-              <span>Browse Events</span>
-              <ArrowRight size={16} />
-            </a>
-            <Link to="/predict" className="hero-btn-glass">
-              <Sparkles size={16} />
-              <span>Open Placement Lab</span>
-            </Link>
+    <main className="frame-container">
+      {/* Split Architectural Hero */}
+      <section className="hero-editorial">
+        <div className="hero-left">
+          <div>
+            <div className="hero-eyebrow">
+              <span className="hero-eyebrow-dot" />
+              <span>CAMPUS PULSE // SEASON 2026</span>
+            </div>
+
+            <h1 className="hero-display-title">
+              <span className="hero-line">CAMPUS LIFE</span>
+              <span className="hero-line">
+                <span className="slash-highlight">
+                  <span>IN CREATIVE</span>
+                </span>
+              </span>
+              <span className="hero-line">
+                <span className="slash-highlight alt">
+                  <span>EVENTS &amp;</span>
+                </span>
+              </span>
+              <span className="hero-line">PLACEMENT</span>
+            </h1>
+
+            <div className="hero-cta-row">
+              <a href="#events-directory" className="btn-crimson">
+                <span>EXPLORE EVENTS</span>
+                <ArrowUpRight size={15} />
+              </a>
+
+              <button
+                type="button"
+                className="video-trigger"
+                onClick={() => setTourOpen(true)}
+              >
+                <span className="video-avatar-wrap">
+                  <img
+                    src="/images/student-avatar.jpg"
+                    alt="Student preview"
+                  />
+                  <span className="video-play-badge">
+                    <Play size={14} fill="currentColor" />
+                  </span>
+                </span>
+                <span>CAMPUS GALLERY</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="topic-scatter" aria-label="Campus topics">
+            {HERO_PILLS.map((pill) =>
+              pill.route ? (
+                <Link key={pill.label} to={pill.route} className="topic-pill">
+                  {pill.label} ↗
+                </Link>
+              ) : (
+                <button
+                  key={pill.label}
+                  type="button"
+                  onClick={() => handleTopicPill(pill)}
+                  className={`topic-pill ${category === pill.category ? 'active' : ''}`}
+                >
+                  {pill.label}
+                </button>
+              )
+            )}
           </div>
         </div>
 
-        {spotlightEvent && (
-          <div className="hero-spotlight">
-            <div className="spotlight-label">
-              <span>Next Up Spotlight</span>
-              <span>{spotlightEvent.category}</span>
-            </div>
-            <h2 className="spotlight-title">{spotlightEvent.title}</h2>
-            <p className="spotlight-meta">
-              Hosted by {spotlightEvent.club} ·{' '}
-              {getDateParts(spotlightEvent.date).full}
-            </p>
-            <Link to={`/events/${spotlightEvent.id}`} className="spotlight-link">
-              <span>View event details</span>
-              <ArrowRight size={15} />
-            </Link>
+        <div className="hero-right">
+          <InteractiveSphere />
+        </div>
+      </section>
+
+      {/* Bottom 3-Column Strip */}
+      <section className="hero-bottom-strip" aria-label="Campus highlights">
+        <div className="strip-cell">
+          <div className="club-marks">
+            <span className="club-mark">
+              <Code2 size={16} /> CODING CLUB
+            </span>
+            <span className="club-mark">
+              <Cpu size={16} /> AI SOCIETY
+            </span>
+            <span className="club-mark">
+              <Music size={16} /> MUSIC &amp; ARTS
+            </span>
           </div>
-        )}
+        </div>
+
+        <div className="strip-cell">
+          <div className="avatar-stack">
+            <img src="/images/student-avatar.jpg" alt="Student 1" />
+            <img src="/images/tech-event.jpg" alt="Student 2" />
+            <img src="/images/cultural-event.jpg" alt="Student 3" />
+            <span className="avatar-chip">+99</span>
+          </div>
+          <div className="strip-stat">
+            <strong>{totalOpenSeats}+</strong>
+            <span>open student seats</span>
+          </div>
+        </div>
+
+        <div className="strip-cell">
+          <span className="rosette-badge" aria-hidden="true">
+            <Award size={18} />
+          </span>
+          <div className="strip-stat">
+            <strong>Placement Readiness Lab</strong>
+            <span>Live ML score + instant event passes</span>
+          </div>
+        </div>
       </section>
 
       {demoMode && (
-        <div className="demo-banner" role="status">
+        <div className="demo-strip" role="status">
           <span>
-            <strong>Interactive Preview Mode:</strong> Backend API isn&apos;t reachable
-            right now, so sample campus events are loaded locally.
+            <strong>PREVIEW MODE:</strong> Backend API unreachable right now —
+            displaying local campus showcase events.
           </span>
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-outline-sharp"
             onClick={handleRetryApi}
           >
-            <RefreshCw size={14} />
-            <span>Retry API</span>
+            <RefreshCw size={13} />
+            <span>RETRY API</span>
           </button>
         </div>
       )}
 
-      <section className="stats-grid" aria-label="Campus metrics">
+      {/* 4-Column Architectural Metrics */}
+      <section className="metrics-strip" aria-label="Campus metrics">
         <StatCard
-          label="Total Campus Events"
+          label="Total Events"
           value={events.length}
           icon={CalendarDays}
-          tone="indigo"
           onClick={() => {
             setOnlyMine(false);
             setCategory('All');
           }}
         />
         <StatCard
-          label="Matching Filter"
+          label="Visible Now"
           value={filtered.length}
           icon={Filter}
-          tone="cyan"
         />
         <StatCard
-          label="Open Seats Available"
+          label="Open Seats"
           value={totalOpenSeats}
           icon={Users}
-          tone="emerald"
         />
         <StatCard
-          label={onlyMine ? 'Showing My RSVPs' : 'My RSVPs (click to filter)'}
+          label={onlyMine ? 'My RSVPs (Active)' : 'My RSVPs (Filter)'}
           value={registeredIds.length}
           icon={Ticket}
-          tone="amber"
           active={onlyMine}
           onClick={() => setOnlyMine((prev) => !prev)}
         />
       </section>
 
-      <section id="events-directory" className="toolbar-card">
-        <div className="toolbar-top">
-          <div className="search-box">
-            <Search size={17} className="search-icon" />
+      {/* Featured Event Visual Showcase */}
+      {spotlightEvent && spotlightMetrics && (
+        <section className="spotlight-editorial" aria-label="Featured event">
+          <div className="spotlight-photo-wrap">
+            <img
+              src={getEventImage(spotlightEvent)}
+              alt={spotlightEvent.title}
+            />
+            <span className="photo-tag">
+              FEATURED // {spotlightEvent.category.toUpperCase()}
+            </span>
+          </div>
+
+          <div className="spotlight-content">
+            <div>
+              <span className="mono-label">
+                NEXT UP · {getDateParts(spotlightEvent.date).full}
+              </span>
+              <h2 className="spotlight-title-lg">{spotlightEvent.title}</h2>
+              <p className="muted" style={{ margin: '8px 0 0' }}>
+                Hosted by <strong>{spotlightEvent.club}</strong> ·{' '}
+                {spotlightMetrics.seatsLeft} of {spotlightMetrics.totalSeats}{' '}
+                seats remaining
+              </p>
+            </div>
+
+            <div className="capacity-meter">
+              <div className="capacity-line">
+                <span>LIVE FILL RATE</span>
+                <span>{spotlightMetrics.fillPercent}%</span>
+              </div>
+              <div className="meter-track">
+                <div
+                  className="meter-fill"
+                  style={{
+                    width: `${spotlightMetrics.fillPercent}%`,
+                    background: 'var(--accent)',
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="mag-actions">
+              <button
+                type="button"
+                className={
+                  registeredIds.includes(spotlightEvent.id)
+                    ? 'btn-outline-sharp is-active'
+                    : 'btn-crimson'
+                }
+                onClick={() => toggleRegister(spotlightEvent.id)}
+                disabled={
+                  busyId === spotlightEvent.id ||
+                  (spotlightMetrics.seatsLeft === 0 &&
+                    !registeredIds.includes(spotlightEvent.id))
+                }
+              >
+                {registeredIds.includes(spotlightEvent.id)
+                  ? 'GOING · CANCEL RSVP'
+                  : spotlightMetrics.seatsLeft === 0
+                    ? 'SOLD OUT'
+                    : 'RESERVE SPOT'}
+              </button>
+              <Link
+                to={`/events/${spotlightEvent.id}`}
+                className="btn-outline-sharp"
+              >
+                <span>DETAILS</span>
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Filter & View Switcher Toolbar */}
+      <section id="events-directory" className="editorial-toolbar">
+        <div className="toolbar-row-main">
+          <div className="search-frame">
+            <Search size={16} />
             <input
               type="text"
-              placeholder="Search by event name or organizing club..."
+              placeholder="Search events or clubs..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search events"
@@ -290,7 +477,7 @@ export default function Home() {
             {search && (
               <button
                 type="button"
-                className="clear-search"
+                className="clear-btn"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
               >
@@ -300,67 +487,86 @@ export default function Home() {
           </div>
 
           <select
-            className="sort-select"
+            className="sharp-select"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sort events"
           >
-            <option value="date">Sort: Soonest Date</option>
-            <option value="popular">Sort: Most Popular</option>
-            <option value="seats">Sort: Most Seats Left</option>
-            <option value="title">Sort: Title A–Z</option>
+            <option value="date">SORT: SOONEST DATE</option>
+            <option value="popular">SORT: MOST POPULAR</option>
+            <option value="seats">SORT: MOST SEATS LEFT</option>
+            <option value="title">SORT: TITLE A–Z</option>
           </select>
+
+          <div className="view-switcher" role="group" aria-label="Layout view">
+            <button
+              type="button"
+              className={`view-btn ${viewMode === 'magazine' ? 'active' : ''}`}
+              onClick={() => setViewMode('magazine')}
+            >
+              <LayoutGrid size={14} />
+              <span>MAGAZINE</span>
+            </button>
+            <button
+              type="button"
+              className={`view-btn ${viewMode === 'index' ? 'active' : ''}`}
+              onClick={() => setViewMode('index')}
+            >
+              <List size={14} />
+              <span>INDEX</span>
+            </button>
+          </div>
         </div>
 
-        <div className="toolbar-bottom">
-          <div className="chip-row" role="group" aria-label="Event categories">
+        <div className="toolbar-row-sub">
+          <div className="filter-tabs" role="group" aria-label="Categories">
             {CATEGORIES.map((c) => (
               <button
                 key={c}
                 type="button"
-                className={c === category ? 'filter-chip active' : 'filter-chip'}
+                className={c === category ? 'sharp-chip active' : 'sharp-chip'}
                 onClick={() => setCategory(c)}
               >
-                <span>{c}</span>
-                <span className="chip-count">{categoryCounts[c] ?? 0}</span>
+                <span>{c.toUpperCase()}</span>
+                <span>[{categoryCounts[c] ?? 0}]</span>
               </button>
             ))}
           </div>
 
-          <div className="toggle-pills">
+          <div className="filter-tabs">
             <button
               type="button"
-              className={`filter-chip ${onlyOpen ? 'active' : ''}`}
+              className={`sharp-chip ${onlyOpen ? 'active' : ''}`}
               onClick={() => setOnlyOpen((prev) => !prev)}
             >
-              <span>Open Seats Only</span>
+              OPEN SEATS ONLY
             </button>
             <button
               type="button"
-              className={`filter-chip ${onlyMine ? 'active' : ''}`}
+              className={`sharp-chip ${onlyMine ? 'active' : ''}`}
               onClick={() => setOnlyMine((prev) => !prev)}
             >
-              <span>My RSVPs ({registeredIds.length})</span>
+              MY RSVPS [{registeredIds.length}]
             </button>
           </div>
         </div>
       </section>
 
+      {/* Non-Basic Editorial Grid or Index List */}
       {loading ? (
-        <section className="skeleton-grid" aria-label="Loading events">
-          <div className="skeleton-card" />
-          <div className="skeleton-card" />
-          <div className="skeleton-card" />
-        </section>
+        <div className="page-pad">
+          <div className="editorial-skeleton" />
+        </div>
       ) : filtered.length === 0 ? (
-        <section className="empty-state">
-          <h3>No matching campus events</h3>
+        <section className="editorial-empty">
+          <span className="mono-label">NO RESULTS</span>
+          <h3>NO MATCHING CAMPUS EVENTS</h3>
           <p className="muted">
-            Try clearing your search or switching back to all categories.
+            Adjust your search term or reset filters to view all sessions.
           </p>
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-outline-sharp"
             onClick={() => {
               setSearch('');
               setCategory('All');
@@ -368,28 +574,109 @@ export default function Home() {
               setOnlyMine(false);
             }}
           >
-            Reset all filters
+            RESET FILTERS
           </button>
         </section>
-      ) : (
-        <section className="events-grid">
-          {filtered.map((ev) => (
+      ) : viewMode === 'index' ? (
+        <section className="index-list">
+          {filtered.map((ev, idx) => (
             <EventCard
               key={ev.id}
               event={ev}
+              index={idx}
+              variant="index"
               isRegistered={registeredIds.includes(ev.id)}
               onToggle={toggleRegister}
               busy={busyId === ev.id}
               localOffset={
-                demoMode || !user
-                  ? registeredIds.includes(ev.id)
-                    ? 1
-                    : 0
-                  : 0
+                (demoMode || !user) && registeredIds.includes(ev.id) ? 1 : 0
               }
             />
           ))}
         </section>
+      ) : (
+        <section className="magazine-grid">
+          {filtered.map((ev, idx) => (
+            <EventCard
+              key={ev.id}
+              event={ev}
+              index={idx}
+              isLead={idx === 0 && filtered.length > 2}
+              variant="magazine"
+              isRegistered={registeredIds.includes(ev.id)}
+              onToggle={toggleRegister}
+              busy={busyId === ev.id}
+              localOffset={
+                (demoMode || !user) && registeredIds.includes(ev.id) ? 1 : 0
+              }
+            />
+          ))}
+        </section>
+      )}
+
+      {/* Interactive Campus Gallery Modal */}
+      {tourOpen && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="modal-box">
+            <div className="mag-head-row">
+              <span className="mono-label">CAMPUS VISUAL REEL // 2026</span>
+              <button
+                type="button"
+                className="icon-square-btn"
+                onClick={() => setTourOpen(false)}
+                aria-label="Close gallery"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                textTransform: 'uppercase',
+                margin: '10px 0 6px',
+              }}
+            >
+              LIFE ACROSS TECH, ARTS &amp; ARENA
+            </h2>
+            <p className="muted" style={{ margin: 0, fontSize: 14 }}>
+              Explore live club moments from hackathons, cultural nights, and
+              inter-college tournaments — or test your career readiness in the ML
+              Placement Lab.
+            </p>
+
+            <div className="modal-gallery">
+              <div className="modal-gallery-item">
+                <img src="/images/tech-event.jpg" alt="Tech Hackathon" />
+                <span>01 // HACKATHONS &amp; AI</span>
+              </div>
+              <div className="modal-gallery-item">
+                <img src="/images/cultural-event.jpg" alt="Cultural Stage" />
+                <span>02 // MUSIC &amp; DANCE FEST</span>
+              </div>
+              <div className="modal-gallery-item">
+                <img src="/images/sports-event.jpg" alt="Sports Arena" />
+                <span>03 // VARSITY TOURNAMENTS</span>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn-outline-sharp"
+                onClick={() => setTourOpen(false)}
+              >
+                CLOSE
+              </button>
+              <Link
+                to="/predict"
+                className="btn-crimson"
+                onClick={() => setTourOpen(false)}
+              >
+                OPEN PLACEMENT LAB <ArrowUpRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   );

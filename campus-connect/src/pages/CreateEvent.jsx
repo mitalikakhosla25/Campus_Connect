@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, PlusCircle, Sparkles, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, AlertCircle } from 'lucide-react';
 import { createEvent } from '../api';
 import { useToast } from '../ToastContext';
 import EventCard from '../components/EventCard';
@@ -59,34 +59,40 @@ export default function CreateEvent() {
   };
 
   return (
-    <main className="container page-shell">
-      <Link to="/" className="back-link">
-        <ArrowLeft size={16} />
-        <span>Back to Events Hub</span>
-      </Link>
+    <main className="frame-container">
+      <div
+        style={{
+          padding: '16px 26px',
+          borderBottom: '1px solid var(--border)',
+        }}
+      >
+        <Link to="/" className="header-link">
+          <ArrowLeft size={15} />
+          <span>BACK TO EVENTS HUB</span>
+        </Link>
+      </div>
 
-      <header className="page-header">
+      <header className="section-banner">
         <div>
-          <span className="category-badge cat-tech" style={{ marginBottom: 8 }}>
-            <Sparkles size={13} />
-            <span>Organizer Studio</span>
-          </span>
-          <h1>Host a Campus Event</h1>
-          <p className="muted">
-            Publish a new club session, hackathon, or tournament with a live card
-            preview.
+          <span className="mono-label">ADMIN WORKSPACE // ORGANIZER STUDIO</span>
+          <h1>
+            HOST AN <span className="slash-highlight"><span>EVENT</span></span>
+          </h1>
+          <p className="muted" style={{ margin: 0 }}>
+            Configure your campus session on the left and inspect the live
+            editorial preview on the right.
           </p>
         </div>
       </header>
 
-      <div className="studio-grid">
-        <section className="panel-card">
+      <div className="studio-split">
+        <section className="lab-pane">
           <form className="form-stack" onSubmit={handleSubmit}>
             <div className="field">
               <label htmlFor="ev-title">Event Title</label>
               <input
                 id="ev-title"
-                className="input-control"
+                className="sharp-input"
                 name="title"
                 placeholder="e.g. Winter Hack Sprint 2026"
                 value={form.title}
@@ -98,7 +104,7 @@ export default function CreateEvent() {
               <label htmlFor="ev-club">Organizing Club</label>
               <input
                 id="ev-club"
-                className="input-control"
+                className="sharp-input"
                 name="club"
                 placeholder="e.g. Coding Club"
                 value={form.club}
@@ -108,69 +114,78 @@ export default function CreateEvent() {
 
             <div className="field">
               <label>Category</label>
-              <div className="chip-row">
+              <div className="filter-tabs">
                 {['Tech', 'Cultural', 'Sports'].map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     className={
-                      form.category === cat ? 'filter-chip active' : 'filter-chip'
+                      form.category === cat ? 'sharp-chip active' : 'sharp-chip'
                     }
                     onClick={() => setForm({ ...form, category: cat })}
                   >
-                    {cat}
+                    {cat.toUpperCase()}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="detail-info-grid">
-              <div className="field">
-                <label htmlFor="ev-date">Event Date</label>
-                <input
-                  id="ev-date"
-                  className="input-control"
-                  type="date"
-                  name="date"
-                  value={form.date}
-                  onChange={handleChange}
-                />
+            <div className="details-cells" style={{ border: '1px solid var(--border)' }}>
+              <div className="detail-box" style={{ borderBottom: 'none' }}>
+                <div className="field">
+                  <label htmlFor="ev-date">Event Date</label>
+                  <input
+                    id="ev-date"
+                    className="sharp-input"
+                    type="date"
+                    name="date"
+                    value={form.date}
+                    onChange={handleChange}
+                  />
+                </div>
               </div>
-
-              <div className="field">
-                <label htmlFor="ev-seats">Total Seats</label>
-                <input
-                  id="ev-seats"
-                  className="input-control"
-                  type="number"
-                  min="1"
-                  name="seats"
-                  value={form.seats}
-                  onChange={handleChange}
-                />
+              <div className="detail-box" style={{ borderBottom: 'none' }}>
+                <div className="field">
+                  <label htmlFor="ev-seats">Total Seats</label>
+                  <input
+                    id="ev-seats"
+                    className="sharp-input"
+                    type="number"
+                    min="1"
+                    name="seats"
+                    value={form.seats}
+                    onChange={handleChange}
+                  />
+                </div>
               </div>
             </div>
 
             {error && (
-              <div role="alert" className="alert-error">
-                <AlertCircle size={16} />
+              <div role="alert" className="alert-sharp">
+                <AlertCircle size={15} />
                 <span>{error}</span>
               </div>
             )}
 
-            <button type="submit" className="btn-primary" disabled={saving}>
-              <PlusCircle size={17} />
-              <span>{saving ? 'Publishing Event...' : 'Publish Event'}</span>
+            <button type="submit" className="btn-crimson" disabled={saving}>
+              <Plus size={16} />
+              <span>{saving ? 'PUBLISHING...' : 'PUBLISH EVENT'}</span>
             </button>
           </form>
         </section>
 
-        <section className="panel-card">
-          <h2 style={{ marginTop: 0, fontSize: 17 }}>Live Card Preview</h2>
-          <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
-            This is how students will see your event on the CampusConnect hub.
-          </p>
-          <EventCard event={previewEvent} isRegistered={false} previewOnly />
+        <section className="lab-pane">
+          <span className="mono-label" style={{ display: 'block', marginBottom: 14 }}>
+            LIVE PREVIEW
+          </span>
+          <div style={{ border: '1px solid var(--border)' }}>
+            <EventCard
+              event={previewEvent}
+              index={0}
+              isRegistered={false}
+              previewOnly
+            />
+          </div>
         </section>
       </div>
     </main>

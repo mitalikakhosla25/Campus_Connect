@@ -2,7 +2,6 @@ export default function StatCard({
   label,
   value,
   icon: Icon,
-  tone = 'indigo',
   onClick,
   active = false,
 }) {
@@ -12,17 +11,13 @@ export default function StatCard({
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`stat-card ${onClick ? 'is-clickable' : ''} ${active ? 'is-active' : ''}`}
+      className={`metric-cell ${onClick ? 'is-clickable' : ''} ${active ? 'is-active' : ''}`}
     >
-      {Icon && (
-        <span className={`stat-icon stat-tone-${tone}`} aria-hidden="true">
-          <Icon size={20} />
-        </span>
-      )}
-      <div className="stat-body">
-        <div className="stat-value">{value}</div>
-        <div className="stat-label">{label}</div>
+      <div>
+        <div className="metric-num">{value}</div>
+        <div className="metric-label">{label}</div>
       </div>
+      {Icon && <Icon size={20} strokeWidth={1.75} className="muted" />}
     </Tag>
   );
 }
