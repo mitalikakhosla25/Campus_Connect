@@ -507,7 +507,7 @@ select {
 /* 3D Sphere Stage */
 .hero-right {
   position: relative;
-  min-height: 430px;
+  min-height: 480px;
   background: var(--bg);
   overflow: hidden;
 }
@@ -516,31 +516,119 @@ select {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 430px;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-.sphere-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: crosshair;
+.sphere-top-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
 }
 
-.sphere-hud {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
+.sphere-status {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
   color: var(--text-muted);
-  pointer-events: none;
+}
+
+.radar-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.radar-tab {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.radar-tab:hover,
+.radar-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.sphere-canvas {
+  position: absolute;
+  inset: 44px 0 92px 0;
+  width: 100%;
+  height: calc(100% - 136px);
+  display: block;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.sphere-dock {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.sphere-dock-img {
+  width: 76px;
+  height: 58px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  display: block;
+}
+
+.sphere-dock-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sphere-dock-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sphere-dock-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sphere-dock-cta {
+  padding: 9px 12px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .hud-dot {
@@ -1684,7 +1772,126 @@ select {
     padding-top: 6px;
   }
 
+  .header-bar {
+    padding: 0 16px;
+    min-height: 62px;
+  }
+
+  .hero-left {
+    padding: 28px 18px 20px;
+    gap: 20px;
+  }
+
+  .hero-display-title {
+    font-size: clamp(30px, 9.2vw, 42px);
+    margin-bottom: 18px;
+  }
+
+  .topic-pill:nth-child(odd) {
+    transform: rotate(-3deg);
+  }
+  .topic-pill:nth-child(even) {
+    transform: rotate(3deg);
+  }
+  .topic-pill:nth-child(3n) {
+    transform: rotate(-5deg);
+  }
+
+  .hero-right,
+  .sphere-stage {
+    min-height: 410px;
+  }
+
+  .sphere-canvas {
+    inset: 68px 0 92px 0;
+    height: calc(100% - 160px);
+  }
+
+  .strip-cell,
+  .metric-cell,
+  .spotlight-content,
+  .editorial-toolbar,
+  .mag-body,
+  .lab-pane,
+  .section-banner,
+  .details-header-grid,
+  .details-rsvp-pane,
+  .auth-visual-pane {
+    padding: 18px;
+  }
+
+  .details-cells {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-box {
+    border-right: none;
+    padding: 16px 18px;
+  }
+
+  .detail-box:nth-last-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-box:last-child {
+    border-bottom: none;
+  }
+
+  .auth-visual-pane {
+    min-height: 280px;
+  }
+
   .modal-gallery {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .sphere-dock {
+    grid-template-columns: 56px 1fr;
+    gap: 10px;
+  }
+
+  .sphere-dock-img {
+    width: 56px;
+    height: 52px;
+  }
+
+  .sphere-dock-cta {
+    grid-column: span 2;
+    width: 100%;
+  }
+
+  .sphere-canvas {
+    inset: 68px 0 130px 0;
+    height: calc(100% - 198px);
+  }
+
+  .hero-right,
+  .sphere-stage {
+    min-height: 430px;
+  }
+
+  .metric-cell {
+    padding: 14px 14px;
+  }
+
+  .metric-num {
+    font-size: 22px;
+  }
+
+  .spotlight-photo-wrap {
+    min-height: 210px;
+  }
+
+  .mag-media {
+    height: 195px;
+  }
+
+  .toast-stack {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    max-width: none;
   }
 }

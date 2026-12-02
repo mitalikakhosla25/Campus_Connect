@@ -296,7 +296,10 @@ export default function Home() {
         </div>
 
         <div className="hero-right">
-          <InteractiveSphere />
+          <InteractiveSphere
+            events={events}
+            onSelectCategory={(cat) => setCategory(cat)}
+          />
         </div>
       </section>
 
