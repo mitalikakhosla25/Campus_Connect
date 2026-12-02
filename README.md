@@ -1,6 +1,7 @@
 # CampusConnect — Campus Events & Career Readiness Platform
 
 CampusConnect is a full-stack student portal combining a real-time **Campus Events Hub** with an interactive **ML Placement Readiness Lab**. Students can discover club activities, track live seat availability, RSVP in one click, and test career-readiness scenarios against a live machine learning service.
+Frontend : https://campusconnect-kohl-two.vercel.app/
 backend : api service : https://campus-connect-9u2q.onrender.com/
 ## Key Features
 
