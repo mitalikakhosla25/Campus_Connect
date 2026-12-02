@@ -1,5 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-export const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/+$/, '');
+export const ML_URL = (import.meta.env.VITE_ML_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
 // Token helpers
 export const getToken = () => localStorage.getItem('campus_token');
