@@ -12,7 +12,6 @@
 | **Backend API Service** | Render (Node.js) | https://campus-connect-9u2q.onrender.com/ | `/health`, `/events`, `/auth/login` |
 | **Backend ML Service** | Render (Docker / FastAPI) | https://campus-connect-1-gvuw.onrender.com/ | `/health`, `/docs`, `/predict` |
 
-> **Note:** Backend services run on Render's free tier and may take ~20–40 seconds to wake up on the first request after inactivity.
 
 ---
 
