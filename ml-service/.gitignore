@@ -1,0 +1,8 @@
+.venv
+models
+predictions.jsonl
+__pycache__
+.pytest_cache
+.env
+.env.*
+!.env.example

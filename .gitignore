@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.*
+!**/.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+ml-service/models/
+ml-service/predictions.jsonl
+*.log
+.DS_Store
